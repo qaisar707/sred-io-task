@@ -1,0 +1,130 @@
+<div class="integration-container">
+  <mat-card>
+    <mat-card-content>
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="loading-spinner">
+        <mat-spinner></mat-spinner>
+        <p>Checking integration status...</p>
+      </div>
+
+      <!-- Not Connected State -->
+      <div *ngIf="!isLoading && !isConnected" class="not-connected">
+        <mat-icon class="large-icon">link_off</mat-icon>
+        <h2>Connect to GitHub</h2>
+        <p>Connect your GitHub account to access organizations, repositories, and more.</p>
+        <button mat-raised-button color="primary" (click)="connectToGitHub()">
+          <mat-icon>link</mat-icon>
+          Connect to GitHub
+        </button>
+      </div>
+
+      <!-- Connected State -->
+      <div *ngIf="!isLoading && isConnected" class="connected">
+        <!-- Single Professional Header Row -->
+        <div class="header-bar">
+          <div class="profile-section">
+            <img *ngIf="user?.avatarUrl" [src]="user?.avatarUrl" alt="Avatar" class="avatar">
+            <div class="profile-info">
+              <span class="name">{{ user?.displayName || user?.username }}</span>
+              <span class="status">
+                <mat-icon>check_circle</mat-icon>
+                Connected to GitHub
+              </span>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Active Integrations</mat-label>
+              <mat-select [(ngModel)]="selectedIntegration">
+                <mat-option *ngFor="let integration of activeIntegrations" [value]="integration">
+                  {{ integration }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Entity</mat-label>
+              <mat-select [(ngModel)]="selectedCollection" (selectionChange)="onCollectionChange()">
+                <mat-option *ngFor="let collection of collections" [value]="collection.name">
+                  {{ collection.label }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="filter-field">
+              <mat-label>Processed Entity</mat-label>
+              <mat-select [(ngModel)]="processedEntity" disabled>
+                <mat-option [value]="selectedCollectionLabel">
+                  {{ selectedCollectionLabel }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <div class="search-container">
+              <mat-form-field appearance="outline" class="search-field">
+                <mat-label>Global Search</mat-label>
+                <input matInput [(ngModel)]="globalSearchQuery" placeholder="Search in all columns" (keyup.enter)="performGlobalSearch()">
+                <button mat-icon-button matSuffix (click)="performGlobalSearch()" [disabled]="isSearching">
+                  <mat-icon>search</mat-icon>
+                </button>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="action-section">
+            <button mat-stroked-button (click)="resyncIntegration()">
+              <mat-icon>sync</mat-icon>
+              Re-sync
+            </button>
+            <button mat-stroked-button color="warn" (click)="removeIntegration()">
+              <mat-icon>delete</mat-icon>
+              Remove
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Search Results -->
+        <div *ngIf="searchResults" class="search-results-section">
+          <div class="search-header">
+            <h3>Search Results for "{{ globalSearchQuery }}"</h3>
+            <button mat-icon-button (click)="clearSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+          
+          <div class="search-results">
+            <div *ngFor="let result of searchResults" class="search-result-item">
+              <div class="result-header">
+                <mat-chip>{{ result.label }}</mat-chip>
+                <span class="result-count">{{ result.count }} results</span>
+              </div>
+              
+              <div class="result-list">
+                <div *ngFor="let item of result.results" class="result-item" (click)="viewResult(result.collection, item)">
+                  <div class="result-content">
+                    <strong>{{ getResultTitle(item, result.collection) }}</strong>
+                    <p>{{ getResultDescription(item, result.collection) }}</p>
+                  </div>
+                  <mat-icon>arrow_forward</mat-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Grid -->
+        <div *ngIf="selectedCollection && !searchResults" class="data-grid-section">
+          <div class="grid-wrapper">
+            <ag-grid-angular
+              class="ag-theme-material"
+              [columnDefs]="columnDefs"
+              [gridOptions]="gridOptions"
+              (gridReady)="onGridReady($event)"
+            ></ag-grid-angular>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,19 @@
+/* Global styles (CSS only) */
+
+/* Angular Material theme - using indigo-pink prebuilt */
+@import url('https://cdn.jsdelivr.net/npm/@angular/material@15/prebuilt-themes/indigo-pink.css');
+
+/* AG Grid legacy CSS themes to avoid Theming API conflict */
+@import url('https://cdn.jsdelivr.net/npm/ag-grid-community/styles/ag-grid.css');
+@import url('https://cdn.jsdelivr.net/npm/ag-grid-community/styles/ag-theme-material.css');
+
+/* App base styles */
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, Roboto, Helvetica, Arial, sans-serif;
+  background: #f3f4f6;
+}
